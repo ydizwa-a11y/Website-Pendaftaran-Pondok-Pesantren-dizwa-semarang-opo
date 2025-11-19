@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pondok Pesantren Darul 'Izzi Wadda'wah</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a472a;
+            --secondary-color: #2d5e3b;
+            --accent-color: #e8f5e9;
+            --text-color: #333;
+            --light-color: #f9f9f9;
+            --error-color: #e74c3c;
+            --success-color: #27ae60;
+            --gold-color: #d4af37;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f5f9f5"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23e8f5e9" stroke-width="1"/></svg>');
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><text x="0" y="45" font-family="Arial" font-size="40" fill="%23ffffff" opacity="0.05">ﷲ</text></svg>');
+            background-repeat: repeat;
+            z-index: 0;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            margin-left: 10px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        nav ul li a:hover {
+            color: var(--gold-color);
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--accent-color), #ffffff);
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid var(--gold-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-banner::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23d4af37" opacity="0.1"><path d="M12 2L9 12 2 12l7 7-2 10 9-6 9 6-2-10 7-7-7-2-3-10z"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+            transform: rotate(25deg);
+        }
+        
+        .welcome-banner h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .welcome-banner p {
+            font-size: 1.2rem;
+            color: var(--secondary-color);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .page-section {
+            display: none;
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        input[type="file"] {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="tel"]:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(45, 94, 59, 0.1);
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #5a6268, #495057);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid transparent;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+        
+        .registration-status {
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 5px solid;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+            border-left-color: #ffc107;
+        }
+        
+        .status-approved {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border-left-color: #17a2b8;
+        }
+        
+        .status-waiting-payment {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border-left-color: #17a2b8;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 14px 18px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        footer {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><text x="0" y="60" font-family="Arial" font-size="50" fill="%23ffffff" opacity="0.05">ﷲ</text></svg>');
+            background-repeat: repeat;
+            z-index: 0;
+        }
+        
+        footer .container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .islamic-image {
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            border-radius: 12px;
+            margin: 25px auto;
+            display: block;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            object-fit: cover;
+            border: 5px solid white;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 35px 0;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, #ffffff, var(--accent-color));
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 4px solid var(--gold-color);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .feature-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent-color);
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background-color: var(--gold-color);
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-section h3 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid var(--gold-color);
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+            
+            .welcome-banner {
+                padding: 25px;
+            }
+            
+            .welcome-banner h2 {
+                font-size: 1.8rem;
+            }
+            
+            .page-section {
+                padding: 25px;
+            }
+            
+            .islamic-image {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <h1>Pondok Pesantren Darul 'Izzi Wadda'wah</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" onclick="showSection('home')">Beranda</a></li>
+                    <li><a href="#" onclick="showSection('registration')">Pendaftaran</a></li>
+                    <li><a href="#" onclick="showSection('status')">Status Pendaftaran</a></li>
+                    <li><a href="#" onclick="showSection('admin')">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="welcome-banner">
+            <h2>Selamat Datang di Pondok Pesantren Darul 'Izzi Wadda'wah</h2>
+            <p>Mendidik generasi islami yang berakhlak mulia dan berwawasan luas</p>
+        </div>
+
+        <!-- Halaman Beranda -->
+        <section id="home" class="page-section active">
+            <h2 class="section-title">Tentang Pondok Pesantren</h2>
+            <p>Pondok Pesantren Darul 'Izzi Wadda'wah adalah lembaga pendidikan Islam yang berkomitmen untuk mencetak generasi muslim yang berakhlak mulia, berwawasan luas, dan mampu berkontribusi positif bagi masyarakat.</p>
+            
+            <!-- Gambar Islami Besar -->
+            <img src="https://images.unsplash.com/photo-1565680822767-4167efd46e59?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Masjid dan lingkungan islami" class="islamic-image">
+            
+            <h3 class="section-title">Visi dan Misi</h3>
+            <p><strong>Visi:</strong> Menjadi lembaga pendidikan Islam unggulan yang mencetak generasi Qur'ani yang berakhlak mulia dan berwawasan global.</p>
+            <p><strong>Misi:</strong> 
+                <ul>
+                    <li>Menyelenggarakan pendidikan Islam yang berkualitas</li>
+                    <li>Membentuk karakter santri yang berakhlak mulia</li>
+                    <li>Mengembangkan potensi santri secara optimal</li>
+                    <li>Mempersiapkan santri untuk menjadi pemimpin masa depan</li>
+                </ul>
+            </p>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>Program Tahfizh</h3>
+                    <p>Program menghafal Al-Quran dengan metode yang efektif dan menyenangkan untuk semua tingkatan usia</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Pendidikan Agama</h3>
+                    <p>Pembelajaran ilmu agama yang komprehensif dan aplikatif dalam kehidupan sehari-hari</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Pendidikan Umum</h3>
+                    <p>Kurikulum pendidikan umum yang sesuai dengan standar nasional dan berwawasan islami</p>
+                </div>
+            </div>
+            
+            <h3 class="section-title">Program Pendidikan</h3>
+            <p>Pondok Pesantren Darul 'Izzi Wadda'wah menyelenggarakan berbagai program pendidikan mulai dari tingkat dasar hingga menengah dengan kurikulum terpadu antara pendidikan umum dan agama.</p>
+            
+            <!-- Gambar Anak Membaca Al-Quran -->
+            <img src="https://images.unsplash.com/photo-1591607388492-1b51b50e1b3f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Anak-anak membaca Al-Quran" class="islamic-image">
+        </section>
+
+        <!-- Halaman Pendaftaran -->
+        <section id="registration" class="page-section">
+            <h2 class="section-title">Formulir Pendaftaran Santri Baru</h2>
+            <div id="registrationAlert"></div>
+            
+            <form id="registrationForm">
+                <div class="form-section">
+                    <h3>Data Orang Tua/Wali</h3>
+                    <div class="form-group">
+                        <label for="parentName">Nama Lengkap Bapak/Ibu</label>
+                        <input type="text" id="parentName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parentEmail">Email Bapak/Ibu</label>
+                        <input type="email" id="parentEmail" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parentPhone">Nomor Telepon Bapak/Ibu</label>
+                        <input type="tel" id="parentPhone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parentKTP">KTP Bapak/Ibu (File PDF, JPG, atau PNG)</label>
+                        <input type="file" id="parentKTP" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>Data Calon Santri</h3>
+                    <div class="form-group">
+                        <label for="childName">Nama Lengkap Anak</label>
+                        <input type="text" id="childName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="childBirthCertificate">Akta Kelahiran Anak (File PDF, JPG, atau PNG)</label>
+                        <input type="file" id="childBirthCertificate" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="familyCard">Kartu Keluarga (KK) (File PDF, JPG, atau PNG)</label>
+                        <input type="file" id="familyCard" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lastDiploma">Ijazah Terakhir (File PDF, JPG, atau PNG)</label>
+                        <input type="file" id="lastDiploma" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>Akun Pendaftaran</h3>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                </div>
+                
+                <button type="submit">Daftar</button>
+            </form>
+        </section>
+
+        <!-- Halaman Status Pendaftaran -->
+        <section id="status" class="page-section">
+            <h2 class="section-title">Status Pendaftaran</h2>
+            <div id="statusAlert"></div>
+            <div id="loginForm">
+                <h3>Login untuk Melihat Status</h3>
+                <div class="form-group">
+                    <label for="statusUsername">Username</label>
+                    <input type="text" id="statusUsername">
+                </div>
+                <div class="form-group">
+                    <label for="statusPassword">Password</label>
+                    <input type="password" id="statusPassword">
+                </div>
+                <button onclick="checkStatus()">Cek Status</button>
+            </div>
+            <div id="statusInfo" style="display: none;">
+                <div id="statusContent"></div>
+                <button onclick="logout()" class="btn-secondary">Logout</button>
+            </div>
+        </section>
+
+        <!-- Halaman Admin -->
+        <section id="admin" class="page-section">
+            <h2 class="section-title">Panel Admin</h2>
+            <div id="adminAlert"></div>
+            <div id="adminLoginForm">
+                <h3>Login Admin</h3>
+                <div class="form-group">
+                    <label for="adminUsername">Username</label>
+                    <input type="text" id="adminUsername">
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword">
+                </div>
+                <button onclick="adminLogin()">Login</button>
+            </div>
+            <div id="adminPanel" style="display: none;">
+                <h3>Data Pendaftar</h3>
+                <div id="adminActions">
+                    <button onclick="printRegistrations()">Cetak Data Pendaftar</button>
+                    <button onclick="logoutAdmin()" class="btn-secondary">Logout Admin</button>
+                </div>
+                <div id="registrationsTable"></div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Pondok Pesantren Darul 'Izzi Wadda'wah. Semua Hak Dilindungi.</p>
+            <p>Untuk informasi pembayaran, hubungi: 0877 4567 2106 (WhatsApp)</p>
+        </div>
+    </footer>
+
+    <script>
+        // Konfigurasi Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGjzwHM5S0sbwH1pKOVfPYZYbNTw6_vbA",
+            authDomain: "ponpes-darul-izzi.firebaseapp.com",
+            databaseURL: "https://ponpes-darul-izzi-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "ponpes-darul-izzi",
+            storageBucket: "ponpes-darul-izzi.firebasestorage.app",
+            messagingSenderId: "594183422812",
+            appId: "1:594183422812:web:cc86628182ca39dbdf3799"
+        };
+
+        // Inisialisasi Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+        
+        // Variabel global untuk menyimpan data sementara
+        let currentUser = null;
+        let allRegistrations = [];
+
+        // Fungsi untuk menampilkan section tertentu
+        function showSection(sectionId) {
+            // Sembunyikan semua section
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Tampilkan section yang dipilih
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Event listener untuk form pendaftaran
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            registerNewStudent();
+        });
+
+        // Fungsi untuk mendaftarkan santri baru
+        async function registerNewStudent() {
+            const parentName = document.getElementById('parentName').value;
+            const parentEmail = document.getElementById('parentEmail').value;
+            const parentPhone = document.getElementById('parentPhone').value;
+            const childName = document.getElementById('childName').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Validasi input
+            if (!parentName || !parentEmail || !parentPhone || !childName || !username || !password) {
+                showAlert('registrationAlert', 'Harap lengkapi semua field!', 'error');
+                return;
+            }
+            
+            // Validasi file
+            const parentKTPFile = document.getElementById('parentKTP').files[0];
+            const childBirthCertificateFile = document.getElementById('childBirthCertificate').files[0];
+            const familyCardFile = document.getElementById('familyCard').files[0];
+            const lastDiplomaFile = document.getElementById('lastDiploma').files[0];
+            
+            if (!parentKTPFile || !childBirthCertificateFile || !familyCardFile || !lastDiplomaFile) {
+                showAlert('registrationAlert', 'Harap upload semua file yang diperlukan!', 'error');
+                return;
+            }
+            
+            try {
+                // Cek apakah username sudah digunakan
+                const usernameCheck = await db.collection('registrations')
+                    .where('username', '==', username)
+                    .get();
+                
+                if (!usernameCheck.empty) {
+                    showAlert('registrationAlert', 'Username sudah digunakan! Silakan pilih username lain.', 'error');
+                    return;
+                }
+                
+                // Buat user dengan email dan password
+                const userCredential = await auth.createUserWithEmailAndPassword(parentEmail, password);
+                const user = userCredential.user;
+                
+                // Upload file ke Firebase Storage
+                const parentKTPUrl = await uploadFile(parentKTPFile, `documents/${user.uid}/parentKTP`);
+                const childBirthCertificateUrl = await uploadFile(childBirthCertificateFile, `documents/${user.uid}/childBirthCertificate`);
+                const familyCardUrl = await uploadFile(familyCardFile, `documents/${user.uid}/familyCard`);
+                const lastDiplomaUrl = await uploadFile(lastDiplomaFile, `documents/${user.uid}/lastDiploma`);
+                
+                // Simpan data ke Firestore
+                const registrationData = {
+                    parentName: parentName,
+                    parentEmail: parentEmail,
+                    parentPhone: parentPhone,
+                    childName: childName,
+                    parentKTP: parentKTPUrl,
+                    childBirthCertificate: childBirthCertificateUrl,
+                    familyCard: familyCardUrl,
+                    lastDiploma: lastDiplomaUrl,
+                    username: username,
+                    userId: user.uid,
+                    status: 'pending',
+                    registrationDate: new Date().toISOString()
+                };
+                
+                await db.collection('registrations').doc(user.uid).set(registrationData);
+                
+                showAlert('registrationAlert', 'Pendaftaran berhasil! Data Anda sedang diproses.', 'success');
+                document.getElementById('registrationForm').reset();
+                
+            } catch (error) {
+                console.error('Error during registration:', error);
+                showAlert('registrationAlert', 'Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        // Fungsi untuk upload file ke Firebase Storage
+        async function uploadFile(file, path) {
+            const storageRef = storage.ref(path);
+            const snapshot = await storageRef.put(file);
+            const downloadURL = await snapshot.ref.getDownloadURL();
+            return downloadURL;
+        }
+
+        // Fungsi untuk mengecek status pendaftaran
+        async function checkStatus() {
+            const username = document.getElementById('statusUsername').value;
+            const password = document.getElementById('statusPassword').value;
+            
+            if (!username || !password) {
+                showAlert('statusAlert', 'Harap masukkan username dan password!', 'error');
+                return;
+            }
+            
+            try {
+                // Cari data pendaftaran berdasarkan username
+                const querySnapshot = await db.collection('registrations')
+                    .where('username', '==', username)
+                    .get();
+                
+                if (querySnapshot.empty) {
+                    showAlert('statusAlert', 'Username tidak ditemukan!', 'error');
+                    return;
+                }
+                
+                const registrationData = querySnapshot.docs[0].data();
+                const userEmail = registrationData.parentEmail;
+                
+                // Login dengan email dan password
+                await auth.signInWithEmailAndPassword(userEmail, password);
+                
+                // Tampilkan informasi status
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('statusInfo').style.display = 'block';
+                
+                const statusContent = document.getElementById('statusContent');
+                let statusHtml = '';
+                
+                if (registrationData.status === 'pending') {
+                    statusHtml = `
+                        <div class="registration-status status-pending">
+                            <h3>Status: Menunggu Konfirmasi</h3>
+                            <p>Pendaftaran Anda sedang dalam proses verifikasi oleh admin.</p>
+                        </div>
+                    `;
+                } else if (registrationData.status === 'approved') {
+                    statusHtml = `
+                        <div class="registration-status status-approved">
+                            <h3>Status: Diterima</h3>
+                            <p>Selamat! Pendaftaran Anda telah diterima.</p>
+                            <p>Langkah selanjutnya adalah melakukan pembayaran melalui WhatsApp ke nomor: <strong>0877 4567 2106</strong></p>
+                            <p>Setelah pembayaran, status akan berubah menjadi "Menunggu Pembayaran" hingga pembayaran dikonfirmasi.</p>
+                        </div>
+                    `;
+                } else if (registrationData.status === 'waiting_payment') {
+                    statusHtml = `
+                        <div class="registration-status status-waiting-payment">
+                            <h3>Status: Menunggu Pembayaran</h3>
+                            <p>Pendaftaran Anda telah disetujui. Silakan lakukan pembayaran melalui WhatsApp ke nomor: <strong>0877 4567 2106</strong></p>
+                            <p>Setelah pembayaran, status akan diperbarui oleh admin.</p>
+                        </div>
+                    `;
+                }
+                
+                statusHtml += `
+                    <h3>Data Pendaftaran</h3>
+                    <p><strong>Nama Orang Tua:</strong> ${registrationData.parentName}</p>
+                    <p><strong>Email:</strong> ${registrationData.parentEmail}</p>
+                    <p><strong>Telepon:</strong> ${registrationData.parentPhone}</p>
+                    <p><strong>Nama Calon Santri:</strong> ${registrationData.childName}</p>
+                    <p><strong>Tanggal Pendaftaran:</strong> ${new Date(registrationData.registrationDate).toLocaleDateString('id-ID')}</p>
+                    <h4>Dokumen yang Diupload:</h4>
+                    <ul>
+                        <li><a href="${registrationData.parentKTP}" target="_blank">KTP</a></li>
+                        <li><a href="${registrationData.childBirthCertificate}" target="_blank">Akta Kelahiran</a></li>
+                        <li><a href="${registrationData.familyCard}" target="_blank">Kartu Keluarga</a></li>
+                        <li><a href="${registrationData.lastDiploma}" target="_blank">Ijazah</a></li>
+                    </ul>
+                `;
+                
+                statusContent.innerHTML = statusHtml;
+                currentUser = username;
+                
+            } catch (error) {
+                console.error('Error checking status:', error);
+                showAlert('statusAlert', 'Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        // Fungsi untuk login admin
+        async function adminLogin() {
+            const adminUsername = document.getElementById('adminUsername').value;
+            const adminPassword = document.getElementById('adminPassword').value;
+            
+            // Ini adalah contoh sederhana, dalam implementasi nyata sebaiknya menggunakan Firebase Auth dengan user admin
+            if (adminUsername === 'admin' && adminPassword === 'admin123') {
+                document.getElementById('adminLoginForm').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadRegistrations();
+            } else {
+                showAlert('adminAlert', 'Username atau password admin salah!', 'error');
+            }
+        }
+
+        // Fungsi untuk memuat data pendaftaran di panel admin
+        async function loadRegistrations() {
+            try {
+                const querySnapshot = await db.collection('registrations').get();
+                allRegistrations = [];
+                
+                querySnapshot.forEach((doc) => {
+                    allRegistrations.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                let tableHtml = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama Orang Tua</th>
+                                <th>Nama Calon Santri</th>
+                                <th>Email</th>
+                                <th>Telepon</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                allRegistrations.forEach(reg => {
+                    tableHtml += `
+                        <tr>
+                            <td>${reg.parentName}</td>
+                            <td>${reg.childName}</td>
+                            <td>${reg.parentEmail}</td>
+                            <td>${reg.parentPhone}</td>
+                            <td>${getStatusText(reg.status)}</td>
+                            <td class="action-buttons">
+                                <button onclick="viewDetails('${reg.id}')">Lihat Detail</button>
+                                <button onclick="updateStatus('${reg.id}', 'approved')" ${reg.status === 'approved' ? 'disabled' : ''}>Setujui</button>
+                                <button onclick="updateStatus('${reg.id}', 'waiting_payment')" ${reg.status === 'waiting_payment' ? 'disabled' : ''}>Tunggu Pembayaran</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tableHtml += `</tbody></table>`;
+                document.getElementById('registrationsTable').innerHTML = tableHtml;
+                
+            } catch (error) {
+                console.error('Error loading registrations:', error);
+                showAlert('adminAlert', 'Terjadi kesalahan memuat data: ' + error.message, 'error');
+            }
+        }
+
+        // Fungsi untuk melihat detail pendaftar
+        async function viewDetails(registrationId) {
+            try {
+                const doc = await db.collection('registrations').doc(registrationId).get();
+                const reg = doc.data();
+                
+                const detailWindow = window.open('', '_blank');
+                detailWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Detail Pendaftar - ${reg.childName}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            h1 { color: #1a472a; }
+                            .detail-section { margin-bottom: 20px; }
+                            .document-link { display: block; margin: 5px 0; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Detail Pendaftaran</h1>
+                        
+                        <div class="detail-section">
+                            <h2>Data Orang Tua</h2>
+                            <p><strong>Nama:</strong> ${reg.parentName}</p>
+                            <p><strong>Email:</strong> ${reg.parentEmail}</p>
+                            <p><strong>Telepon:</strong> ${reg.parentPhone}</p>
+                            <p><strong>KTP:</strong> <a href="${reg.parentKTP}" target="_blank" class="document-link">Lihat Dokumen</a></p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h2>Data Calon Santri</h2>
+                            <p><strong>Nama:</strong> ${reg.childName}</p>
+                            <p><strong>Akta Kelahiran:</strong> <a href="${reg.childBirthCertificate}" target="_blank" class="document-link">Lihat Dokumen</a></p>
+                            <p><strong>Kartu Keluarga:</strong> <a href="${reg.familyCard}" target="_blank" class="document-link">Lihat Dokumen</a></p>
+                            <p><strong>Ijazah Terakhir:</strong> <a href="${reg.lastDiploma}" target="_blank" class="document-link">Lihat Dokumen</a></p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h2>Status</h2>
+                            <p><strong>Status:</strong> ${getStatusText(reg.status)}</p>
+                            <p><strong>Tanggal Pendaftaran:</strong> ${new Date(reg.registrationDate).toLocaleDateString('id-ID')}</p>
+                            <p><strong>Username:</strong> ${reg.username}</p>
+                        </div>
+                        
+                        <button onclick="window.print()">Cetak</button>
+                    </body>
+                    </html>
+                `);
+            } catch (error) {
+                console.error('Error viewing details:', error);
+                showAlert('adminAlert', 'Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        // Fungsi untuk memperbarui status pendaftaran
+        async function updateStatus(registrationId, newStatus) {
+            try {
+                await db.collection('registrations').doc(registrationId).update({
+                    status: newStatus,
+                    updatedAt: new Date().toISOString()
+                });
+                
+                showAlert('adminAlert', 'Status berhasil diperbarui!', 'success');
+                loadRegistrations();
+            } catch (error) {
+                console.error('Error updating status:', error);
+                showAlert('adminAlert', 'Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        // Fungsi untuk mencetak data pendaftaran
+        function printRegistrations() {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Data Pendaftar - Pondok Pesantren Darul 'Izzi Wadda'wah</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; }
+                        h1 { color: #1a472a; text-align: center; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Data Pendaftar Pondok Pesantren Darul 'Izzi Wadda'wah</h1>
+                    ${document.getElementById('registrationsTable').innerHTML}
+                    <p style="margin-top: 20px; text-align: right;">Dicetak pada: ${new Date().toLocaleDateString('id-ID')}</p>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Fungsi untuk logout
+        function logout() {
+            auth.signOut();
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('statusInfo').style.display = 'none';
+            document.getElementById('statusUsername').value = '';
+            document.getElementById('statusPassword').value = '';
+        }
+
+        // Fungsi untuk logout admin
+        function logoutAdmin() {
+            document.getElementById('adminLoginForm').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        // Fungsi bantuan untuk mendapatkan teks status
+        function getStatusText(status) {
+            switch(status) {
+                case 'pending': return 'Menunggu Konfirmasi';
+                case 'approved': return 'Diterima';
+                case 'waiting_payment': return 'Menunggu Pembayaran';
+                default: return status;
+            }
+        }
+
+        // Fungsi untuk menampilkan alert
+        function showAlert(containerId, message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            container.appendChild(alertDiv);
+            
+            // Hapus alert setelah 5 detik
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Inisialisasi halaman
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection('home');
+        });
+    </script>
+</body>
+</html>
